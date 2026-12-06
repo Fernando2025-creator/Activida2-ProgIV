@@ -95,6 +95,16 @@
 
 \maketitle
 
+\begin{center}
+    \small
+    \textbf{Repositorio del proyecto:}\\
+    \url{https://github.com/Fernando2025-creator/Activida2-ProgIV}\\[0.4em]
+    \textbf{Demostración en línea (GitHub Pages):}\\
+    \url{https://fernando2025-creator.github.io/Activida2-ProgIV/}
+\end{center}
+
+\vspace{0.5em}
+
 \begin{abstract}
 \noindent
 El presente informe resuelve tres casos de implementación aplicando un patrón de diseño
@@ -133,6 +143,20 @@ Los objetivos específicos son:
           ejecutable de la aplicación MVC.
     \item Documentar la solución con el diagrama de clases UML de cada patrón.
 \end{enumerate}
+
+\subsection{Repositorio y demostración en línea}
+
+Todo el trabajo está publicado en GitHub. El código fuente, el informe y las evidencias se
+encuentran en el repositorio
+\url{https://github.com/Fernando2025-creator/Activida2-ProgIV}. Además, las pantallas de la
+aplicación se publicaron como demostración mediante GitHub Pages en
+\url{https://fernando2025-creator.github.io/Activida2-ProgIV/}.
+
+GitHub Pages solamente sirve contenido estático, por lo que la demostración reproduce las
+pantallas con sus resultados ya calculados. Para ejecutar los formularios y el CRUD contra SQL
+Server es necesario correr el proyecto localmente, como se explica en el repositorio. Esta
+limitación es propia del hosting estático y no del diseño de la aplicación, que es un servicio
+ASP.NET Core MVC con acceso a base de datos.
 
 \subsection{Entorno de ejecución y restauración de la base de datos}
 
@@ -826,6 +850,8 @@ La implementación demuestra que:
     \item La solución completa compila con 0 errores y 0 advertencias, la base
           \texttt{PersonasDb} fue restaurada en SQL Server con EF Core 10 y el CRUD de
           personas funciona.
+    \item El proyecto y el informe están publicados en GitHub, y las pantallas se ofrecen como
+          demostración estática en GitHub Pages.
 \end{itemize}
 
 Como criterio general, la elección del patrón se hizo por el \emph{tipo de variación}:

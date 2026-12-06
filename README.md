@@ -7,6 +7,12 @@ y el informe técnico con la justificación y los diagramas de clases.
 
 Repositorio: <https://github.com/Fernando2025-creator/Activida2-ProgIV>
 
+**Demostración en línea (GitHub Pages):** <https://fernando2025-creator.github.io/Activida2-ProgIV/>
+
+> La demostración publicada en GitHub Pages es estática: reproduce las pantallas con sus
+> resultados ya calculados. Para usar los formularios y el CRUD contra SQL Server hay que
+> ejecutar el proyecto localmente (ver sección 7).
+
 ---
 
 ## 1. Objetivo
@@ -92,6 +98,7 @@ Activida2-ProgIV/
 ├── problema2.png
 ├── problema3.png
 ├── README.md
+├── docs/                (demostración estática para GitHub Pages)
 └── progrClase4/
     ├── progrClase4.csproj
     ├── Program.cs
@@ -171,6 +178,8 @@ Luego abrir:
 ---
 
 ## 8. Demostración
+
+**Demostración en línea:** <https://fernando2025-creator.github.io/Activida2-ProgIV/>
 
 ### Problema 1 — Factory Method
 

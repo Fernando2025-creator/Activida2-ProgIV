@@ -1,0 +1,70 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.navbar-light .navbar-brand:focus-visible, .navbar-light .navbar-nav .nav-link:focus-visible {
+  outline: 2px solid #212529;
+  outline-offset: 2px;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+.pattern-hero {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef6ff 100%);
+  border: 1px solid #dbe7f5;
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.documento {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: .5rem;
+  padding: 1rem;
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: .8rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.documento-sm {
+  font-size: .72rem;
+  padding: .75rem;
+}
+
+.card {
+  border-radius: .75rem;
+}
+
+.table code {
+  white-space: nowrap;
+}

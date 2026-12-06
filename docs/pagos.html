@@ -1,0 +1,188 @@
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problema 2 · Adapter - progrClase4</title>
+    
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/site.css?v=Gx_90r50OzZoBAPIsaVV95W0-L9d3U7olfLNjk9yw4g">
+    <link rel="stylesheet" href="progrClase4.styles.css?v=mU3CK6kNxYi8iuvLvzd75fWjOCehSRg10qHkqGO7Q0Q">
+</head>
+<body>
+<div class="alert alert-warning rounded-0 border-0 text-center mb-0 py-2 small" id="demo-estatica">
+    <strong>Demostración estática</strong> publicada con GitHub Pages.
+    Los formularios funcionan al ejecutar el proyecto ASP.NET Core localmente.
+    <a class="alert-link" href="https://github.com/Fernando2025-creator/Activida2-ProgIV">Ver repositorio</a>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var box = document.getElementById('demo-estatica');
+            box.className = 'alert alert-info rounded-0 border-0 text-center mb-0 py-2 small';
+            box.innerHTML = '<strong>Versión estática:</strong> los formularios se ejecutan al correr el proyecto localmente. El código está en <a class="alert-link" href="https://github.com/Fernando2025-creator/Activida2-ProgIV">GitHub</a>.';
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+});
+</script>
+    <header b-bh315hpw6l="">
+        <nav b-bh315hpw6l="" class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div b-bh315hpw6l="" class="container-fluid">
+                <a class="navbar-brand" href="index.html">Programación IV</a>
+                <button b-bh315hpw6l="" class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span b-bh315hpw6l="" class="navbar-toggler-icon"></span>
+                </button>
+                <div b-bh315hpw6l="" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul b-bh315hpw6l="" class="navbar-nav flex-grow-1">
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="index.html">Inicio</a>
+                        </li>
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="comprobantes.html">P1 · Fábrica</a>
+                        </li>
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="pagos.html">P2 · Adaptador</a>
+                        </li>
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="descuentos.html">P3 · Estrategia</a>
+                        </li>
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="personas.html">Personas</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div b-bh315hpw6l="" class="container">
+        <main b-bh315hpw6l="" role="main" class="pb-3">
+            
+
+<section class="pattern-hero mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge text-bg-primary">Problema 2</span>
+        <span class="badge text-bg-dark">Patrón: Adapter</span>
+    </div>
+    <h1 class="display-6 mb-1">Cobro con la pasarela del banco</h1>
+    <p class="lead mb-0">
+        El sistema solo conoce <code>IPasarelaPago</code>, que trabaja con bolivianos y devuelve
+        <code>bool</code>. El adaptador traduce a la interfaz del SDK del banco, que recibe centavos
+        y devuelve un código entero.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Probar un cobro</div>
+            <div class="card-body">
+                <form method="post" action="/Pagos" novalidate="novalidate">
+                    
+
+                    <div class="mb-3">
+                        <label class="form-label" for="MontoBs">Monto a cobrar (Bs)</label>
+                        <input class="form-control" type="number" step="0.01" min="0.01" id="MontoBs" name="MontoBs" value="350.75">
+                        <span class="text-danger small field-validation-valid" data-valmsg-for="MontoBs" data-valmsg-replace="true"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="Referencia">Referencia / glosa</label>
+                        <input class="form-control" type="text" data-val="true" data-val-required="Indique una referencia." id="Referencia" name="Referencia" value="PED-2026-001">
+                        <span class="text-danger small field-validation-valid" data-valmsg-for="Referencia" data-valmsg-replace="true"></span>
+                        <div class="form-text">Escriba <code>RECHAZO</code> en la referencia para simular un rechazo.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="Banco">Banco</label>
+                        <select class="form-select" data-val="true" data-val-required="The Banco field is required." id="Banco" name="Banco">
+                            <option value="qr" selected="selected">Banco QR → BancoQrAdapter (centavos / int)</option>
+                            <option value="transferencia">Banco Transferencia → BancoTransferenciaAdapter (double / string)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Cobrar con IPasarelaPago</button>
+                <input name="__RequestVerificationToken" type="hidden" value="CfDJ8FuPmMRamf1JsoLD92QryXlH7Fbwp_SK3tcDgzCyiO1JrFrlDlwD138KFxwn38IqPLqHynIu-J0dHJ_EuY8AjxEBCvwuFRBPfz_ZH9ax1bBAG6EXVsQA92GuPSQ-tEUwELR7d09YHRHGuW9UnkJkpYA"></form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+            <div class="card shadow-sm h-100 border-success">
+                <div class="card-header fw-semibold bg-success-subtle text-success-emphasis">
+                    Resultado del cobro
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <span class="badge text-bg-success">
+                            Cobro aprobado (true)
+                        </span>
+                        <span class="badge text-bg-secondary">Adaptador: BancoQrAdapter</span>
+                    </p>
+                    <p class="mb-1 fw-semibold">Traducción realizada por el adaptador</p>
+                    <pre class="documento documento-sm mb-0">Entrada: 350,75 Bs / "PED-2026-001" → llamada: GenerarCobro(35075, "PED-2026-001") → código 0 → True</pre>
+                </div>
+            </div>
+    </div>
+</div>
+
+<h2 class="h4 mt-5 mb-1">Un mismo cobro con dos SDK distintos</h2>
+<p class="text-muted">
+    Ambos adaptadores implementan la misma interfaz. El cliente del patrón no distingue
+    si detrás hay centavos, un <code>double</code> o una cadena de respuesta.
+</p>
+
+<div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Banco QR</span>
+                    <span class="badge text-bg-success">
+                        true
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><span class="badge text-bg-secondary">BancoQrAdapter</span></p>
+                    <pre class="documento documento-sm mb-0">Entrada: 350,75 Bs / "PED-2026-001" → llamada: GenerarCobro(35075, "PED-2026-001") → código 0 → True</pre>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Banco Transferencia</span>
+                    <span class="badge text-bg-success">
+                        true
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><span class="badge text-bg-secondary">BancoTransferenciaAdapter</span></p>
+                    <pre class="documento documento-sm mb-0">Entrada: 350,75 Bs / "PED-2026-001" → llamada: Transferir(350,75, "PED-2026-001") → respuesta "APROBADO" → True</pre>
+                </div>
+            </div>
+        </div>
+</div>
+
+<div class="mt-3">
+    <a class="btn btn-outline-secondary btn-sm" href="index.html">Volver al inicio</a>
+</div>
+
+
+        </main>
+    </div>
+
+    <footer b-bh315hpw6l="" class="border-top footer text-muted">
+        <div b-bh315hpw6l="" class="container">
+            © 2026 - Programación IV · Patrones de diseño - <a href="index.html">Privacidad</a>
+        </div>
+    </footer>
+    <script src="lib/jquery/dist/jquery.min.js"></script>
+    <script src="lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/site.js?v=hRQyftXiu1lLX2P9Ly9xa4gHJgLeR1uGN5qegUobtGo"></script>
+    
+<script src="lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+
+
+</body></html>

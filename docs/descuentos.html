@@ -1,0 +1,225 @@
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problema 3 · Strategy - progrClase4</title>
+    
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/site.css?v=Gx_90r50OzZoBAPIsaVV95W0-L9d3U7olfLNjk9yw4g">
+    <link rel="stylesheet" href="progrClase4.styles.css?v=mU3CK6kNxYi8iuvLvzd75fWjOCehSRg10qHkqGO7Q0Q">
+</head>
+<body>
+<div class="alert alert-warning rounded-0 border-0 text-center mb-0 py-2 small" id="demo-estatica">
+    <strong>Demostración estática</strong> publicada con GitHub Pages.
+    Los formularios funcionan al ejecutar el proyecto ASP.NET Core localmente.
+    <a class="alert-link" href="https://github.com/Fernando2025-creator/Activida2-ProgIV">Ver repositorio</a>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var box = document.getElementById('demo-estatica');
+            box.className = 'alert alert-info rounded-0 border-0 text-center mb-0 py-2 small';
+            box.innerHTML = '<strong>Versión estática:</strong> los formularios se ejecutan al correr el proyecto localmente. El código está en <a class="alert-link" href="https://github.com/Fernando2025-creator/Activida2-ProgIV">GitHub</a>.';
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+});
+</script>
+    <header b-bh315hpw6l="">
+        <nav b-bh315hpw6l="" class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div b-bh315hpw6l="" class="container-fluid">
+                <a class="navbar-brand" href="index.html">Programación IV</a>
+                <button b-bh315hpw6l="" class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span b-bh315hpw6l="" class="navbar-toggler-icon"></span>
+                </button>
+                <div b-bh315hpw6l="" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul b-bh315hpw6l="" class="navbar-nav flex-grow-1">
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="index.html">Inicio</a>
+                        </li>
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="comprobantes.html">P1 · Fábrica</a>
+                        </li>
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="pagos.html">P2 · Adaptador</a>
+                        </li>
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="descuentos.html">P3 · Estrategia</a>
+                        </li>
+                        <li b-bh315hpw6l="" class="nav-item">
+                            <a class="nav-link text-dark" href="personas.html">Personas</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div b-bh315hpw6l="" class="container">
+        <main b-bh315hpw6l="" role="main" class="pb-3">
+            
+
+<section class="pattern-hero mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge text-bg-primary">Problema 3</span>
+        <span class="badge text-bg-dark">Patrón: Strategy</span>
+    </div>
+    <h1 class="display-6 mb-1">Descuentos según el tipo de cliente</h1>
+    <p class="lead mb-0">
+        Cada regla de descuento es una clase que implementa <code>IDescuento</code>.
+        <code>Venta</code> recibe la estrategia desde fuera y solo la ejecuta: no contiene un
+        <code>if</code> que crezca con cada promoción.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Calcular el total</div>
+            <div class="card-body">
+                <form method="post" action="/Descuentos" novalidate="novalidate">
+                    
+
+                    <div class="mb-3">
+                        <label class="form-label" for="Subtotal">Subtotal (Bs)</label>
+                        <input class="form-control" type="number" step="0.01" min="0.01" id="Subtotal" name="Subtotal" value="1000.00">
+                        <span class="text-danger small field-validation-valid" data-valmsg-for="Subtotal" data-valmsg-replace="true"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="TipoCliente">Tipo de cliente</label>
+                        <select class="form-select" data-val="true" data-val-required="The Tipo de cliente field is required." id="TipoCliente" name="TipoCliente">
+                            <option value="ninguno">Sin descuento (SinDescuento)</option>
+                            <option value="frecuente">Cliente frecuente · 5 % (DescuentoClienteFrecuente)</option>
+                            <option value="mayorista" selected="selected">Mayorista · 10 % (DescuentoMayorista)</option>
+                            <option value="promocion">Promoción · 15 % (DescuentoPromocion)</option>
+                            <option value="empleado">Empleado · 20 % (DescuentoEmpleado)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Aplicar estrategia</button>
+                <input name="__RequestVerificationToken" type="hidden" value="CfDJ8FuPmMRamf1JsoLD92QryXlvJ8Ok-SG3boOSqxHtIUGZv9eyU5V7-U6GirMsF37PiDntkLag4FZQI2NApA1K0cjLsnaN5oXRSfQyaZgKYDq3PR28e0u55ttkEZbi7KvGIDKnYgp-_WlqxMC_IoerjHI"></form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-header bg-success-subtle text-success-emphasis fw-semibold">
+                    Resultado de la venta
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <span class="badge text-bg-success">Estrategia: Descuento mayorista (10 %)</span>
+                    </p>
+                    <div class="row text-center g-3">
+                        <div class="col-4">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Subtotal</div>
+                                <div class="fs-5 fw-semibold">Bs 1.000,00</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Descuento</div>
+                                <div class="fs-5 fw-semibold text-danger">− Bs 100,00</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-2 h-100 bg-success-subtle">
+                                <div class="text-muted small">Total final</div>
+                                <div class="fs-5 fw-bold text-success">Bs 900,00</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-3">
+                        El controlador construyó <code>new Venta(estrategia)</code> y llamó <code>Total(subtotal)</code>.
+                        <code>Venta</code> no sabe qué promoción se aplicó.
+                    </p>
+                </div>
+            </div>
+    </div>
+</div>
+
+<h2 class="h4 mt-5 mb-1">Las cinco estrategias sobre el mismo subtotal</h2>
+<p class="text-muted">
+    Todas cumplen <code>IDescuento</code> y se ejecutan a través de la misma clase <code>Venta</code>.
+    No hay una cadena de <code>if/else</code> en el contexto.
+</p>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Tipo de cliente</th>
+                    <th>Estrategia concreta</th>
+                    <th class="text-end">Subtotal</th>
+                    <th class="text-end">Descuento</th>
+                    <th class="text-end">Total final</th>
+                </tr>
+            </thead>
+            <tbody>
+                    <tr>
+                        <td>Sin descuento</td>
+                        <td><code>SinDescuento</code></td>
+                        <td class="text-end">Bs 1.000,00</td>
+                        <td class="text-end text-danger">− Bs 0,00</td>
+                        <td class="text-end fw-semibold">Bs 1.000,00</td>
+                    </tr>
+                    <tr>
+                        <td>Frecuente</td>
+                        <td><code>DescuentoClienteFrecuente</code></td>
+                        <td class="text-end">Bs 1.000,00</td>
+                        <td class="text-end text-danger">− Bs 50,00</td>
+                        <td class="text-end fw-semibold">Bs 950,00</td>
+                    </tr>
+                    <tr>
+                        <td>Mayorista</td>
+                        <td><code>DescuentoMayorista</code></td>
+                        <td class="text-end">Bs 1.000,00</td>
+                        <td class="text-end text-danger">− Bs 100,00</td>
+                        <td class="text-end fw-semibold">Bs 900,00</td>
+                    </tr>
+                    <tr>
+                        <td>Promoción</td>
+                        <td><code>DescuentoPromocion</code></td>
+                        <td class="text-end">Bs 1.000,00</td>
+                        <td class="text-end text-danger">− Bs 150,00</td>
+                        <td class="text-end fw-semibold">Bs 850,00</td>
+                    </tr>
+                    <tr>
+                        <td>Empleado</td>
+                        <td><code>DescuentoEmpleado</code></td>
+                        <td class="text-end">Bs 1.000,00</td>
+                        <td class="text-end text-danger">− Bs 200,00</td>
+                        <td class="text-end fw-semibold">Bs 800,00</td>
+                    </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a class="btn btn-outline-secondary btn-sm" href="index.html">Volver al inicio</a>
+</div>
+
+
+        </main>
+    </div>
+
+    <footer b-bh315hpw6l="" class="border-top footer text-muted">
+        <div b-bh315hpw6l="" class="container">
+            © 2026 - Programación IV · Patrones de diseño - <a href="index.html">Privacidad</a>
+        </div>
+    </footer>
+    <script src="lib/jquery/dist/jquery.min.js"></script>
+    <script src="lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/site.js?v=hRQyftXiu1lLX2P9Ly9xa4gHJgLeR1uGN5qegUobtGo"></script>
+    
+<script src="lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+
+
+</body></html>
