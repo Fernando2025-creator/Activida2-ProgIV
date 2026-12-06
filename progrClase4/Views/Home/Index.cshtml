@@ -1,0 +1,88 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<section class="pattern-hero mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge text-bg-primary">Programación IV</span>
+        <span class="badge text-bg-dark">ASP.NET Core MVC · .NET 10</span>
+        <span class="badge text-bg-success">SQL Server · PersonasDb</span>
+    </div>
+    <h1 class="display-5 mb-2">Tres problemas, tres patrones de diseño</h1>
+    <p class="lead mb-0">
+        Cada caso está implementado en código, conectado a una pantalla MVC para probarlo en vivo
+        y acompañado de su justificación en <code>informe.tex</code>.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge text-bg-primary">Problema 1</span>
+                    <span class="badge text-bg-secondary">Factory Method</span>
+                </div>
+                <h2 class="h5">Factura o recibo</h2>
+                <p class="text-muted mb-3">
+                    La caja emite el comprobante según el cliente. <code>Cobrar</code> desconoce
+                    la clase concreta y cada subclase decide qué crear.
+                </p>
+                <a class="btn btn-outline-primary" asp-controller="Comprobantes" asp-action="Index">
+                    Probar fábrica de comprobantes
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge text-bg-primary">Problema 2</span>
+                    <span class="badge text-bg-secondary">Adapter</span>
+                </div>
+                <h2 class="h5">Pasarela del banco</h2>
+                <p class="text-muted mb-3">
+                    El sistema trabaja en bolivianos y con <code>bool</code>; el SDK del banco,
+                    en centavos y códigos. El adaptador traduce cada llamada.
+                </p>
+                <a class="btn btn-outline-primary" asp-controller="Pagos" asp-action="Index">
+                    Probar adaptador de pago
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge text-bg-primary">Problema 3</span>
+                    <span class="badge text-bg-secondary">Strategy</span>
+                </div>
+                <h2 class="h5">Descuentos por cliente</h2>
+                <p class="text-muted mb-3">
+                    Cada promoción es una estrategia que cumple <code>IDescuento</code>.
+                    <code>Venta</code> solo ejecuta la regla recibida.
+                </p>
+                <a class="btn btn-outline-primary" asp-controller="Descuentos" asp-action="Index">
+                    Probar estrategias de descuento
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h5 mb-1">Base de datos restaurada</h2>
+            <p class="text-muted mb-0">
+                La guía se aplicó con EF Core 10 y SQL Server: migración <code>Inicial</code> aplicada
+                sobre <code>PersonasDb</code>. El CRUD de personas sigue disponible.
+            </p>
+        </div>
+        <a class="btn btn-success" asp-controller="Personas" asp-action="Index">Abrir Personas</a>
+    </div>
+</div>

@@ -1,0 +1,148 @@
+@model progrClase4.ViewModels.DescuentoViewModel
+
+@{
+    ViewData["Title"] = "Problema 3 · Strategy";
+}
+
+<section class="pattern-hero mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge text-bg-primary">Problema 3</span>
+        <span class="badge text-bg-dark">Patrón: Strategy</span>
+    </div>
+    <h1 class="display-6 mb-1">Descuentos según el tipo de cliente</h1>
+    <p class="lead mb-0">
+        Cada regla de descuento es una clase que implementa <code>IDescuento</code>.
+        <code>Venta</code> recibe la estrategia desde fuera y solo la ejecuta: no contiene un
+        <code>if</code> que crezca con cada promoción.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Calcular el total</div>
+            <div class="card-body">
+                <form asp-action="Index" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subtotal" class="form-label"></label>
+                        <input class="form-control" type="number" step="0.01" min="0.01" id="Subtotal" name="Subtotal"
+                               value="@Model.Subtotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                        <span asp-validation-for="Subtotal" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TipoCliente" class="form-label"></label>
+                        <select asp-for="TipoCliente" class="form-select">
+                            <option value="ninguno">Sin descuento (SinDescuento)</option>
+                            <option value="frecuente">Cliente frecuente · 5 % (DescuentoClienteFrecuente)</option>
+                            <option value="mayorista">Mayorista · 10 % (DescuentoMayorista)</option>
+                            <option value="promocion">Promoción · 15 % (DescuentoPromocion)</option>
+                            <option value="empleado">Empleado · 20 % (DescuentoEmpleado)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Aplicar estrategia</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        @if (Model.TotalFinal is not null)
+        {
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-header bg-success-subtle text-success-emphasis fw-semibold">
+                    Resultado de la venta
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <span class="badge text-bg-success">Estrategia: @Model.Estrategia</span>
+                    </p>
+                    <div class="row text-center g-3">
+                        <div class="col-4">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Subtotal</div>
+                                <div class="fs-5 fw-semibold">Bs @Model.Subtotal.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Descuento</div>
+                                <div class="fs-5 fw-semibold text-danger">− Bs @Model.Ahorro.GetValueOrDefault().ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-2 h-100 bg-success-subtle">
+                                <div class="text-muted small">Total final</div>
+                                <div class="fs-5 fw-bold text-success">Bs @Model.TotalFinal.Value.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-3">
+                        El controlador construyó <code>new Venta(estrategia)</code> y llamó <code>Total(subtotal)</code>.
+                        <code>Venta</code> no sabe qué promoción se aplicó.
+                    </p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Cómo se aplica el patrón</div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li>El controlador selecciona una de las cinco estrategias concretas.</li>
+                        <li>Se inyecta en el contexto: <code>new Venta(estrategia)</code>.</li>
+                        <li><code>Venta.Total(subtotal)</code> delega en <code>IDescuento.Aplicar</code>.</li>
+                        <li>Una promoción nueva es una clase nueva; <code>Venta</code> no se modifica.</li>
+                        <li>La estrategia puede cambiarse en tiempo de ejecución sin tocar el contexto.</li>
+                    </ol>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<h2 class="h4 mt-5 mb-1">Las cinco estrategias sobre el mismo subtotal</h2>
+<p class="text-muted">
+    Todas cumplen <code>IDescuento</code> y se ejecutan a través de la misma clase <code>Venta</code>.
+    No hay una cadena de <code>if/else</code> en el contexto.
+</p>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Tipo de cliente</th>
+                    <th>Estrategia concreta</th>
+                    <th class="text-end">Subtotal</th>
+                    <th class="text-end">Descuento</th>
+                    <th class="text-end">Total final</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var demo in Model.Demostraciones)
+                {
+                    <tr>
+                        <td>@demo.Tipo</td>
+                        <td><code>@demo.Estrategia</code></td>
+                        <td class="text-end">Bs @Model.Subtotal.ToString("N2")</td>
+                        <td class="text-end text-danger">− Bs @demo.Ahorro.ToString("N2")</td>
+                        <td class="text-end fw-semibold">Bs @demo.Total.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a class="btn btn-outline-secondary btn-sm" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

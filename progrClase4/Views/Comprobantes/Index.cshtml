@@ -1,0 +1,122 @@
+@model progrClase4.ViewModels.ComprobanteViewModel
+
+@{
+    ViewData["Title"] = "Problema 1 · Factory Method";
+}
+
+<section class="pattern-hero mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge text-bg-primary">Problema 1</span>
+        <span class="badge text-bg-dark">Patrón: Factory Method</span>
+    </div>
+    <h1 class="display-6 mb-1">Emisión de factura o recibo</h1>
+    <p class="lead mb-0">
+        <code>Cobrar</code> trabaja con <code>IComprobante</code> y no conoce la clase concreta:
+        cada subclase de <code>Caja</code> decide qué comprobante instanciar en su método fábrica <code>Crear()</code>.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Probar el cobro</div>
+            <div class="card-body">
+                <form asp-action="Index" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Cliente" class="form-label"></label>
+                        <input asp-for="Cliente" class="form-control" />
+                        <span asp-validation-for="Cliente" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Nit" class="form-label"></label>
+                        <input asp-for="Nit" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Monto" class="form-label"></label>
+                        <input class="form-control" type="number" step="0.01" min="0.01" id="Monto" name="Monto"
+                               value="@Model.Monto.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                        <span asp-validation-for="Monto" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TipoCaja" class="form-label"></label>
+                        <select asp-for="TipoCaja" class="form-select">
+                            <option value="con-nit">Cliente con NIT → Factura (CajaConNit)</option>
+                            <option value="sin-nit">Cliente sin NIT → Recibo (CajaSinNit)</option>
+                            <option value="nota-credito">Devolución → Nota de crédito (CajaNotaCredito)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Cobrar venta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        @if (Model.Resultado is not null)
+        {
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-header bg-success-subtle text-success-emphasis fw-semibold">
+                    Resultado del cobro
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <span class="badge text-bg-success">Caja: @Model.CajaUtilizada</span>
+                        <span class="badge text-bg-primary">Comprobante creado: @Model.ComprobanteGenerado</span>
+                    </p>
+                    <pre class="documento mb-0">@Model.Resultado</pre>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Cómo se aplica el patrón</div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li>El controlador elige una subclase de <code>Caja</code>: <code>CajaConNit</code>, <code>CajaSinNit</code> o <code>CajaNotaCredito</code>.</li>
+                        <li><code>Caja.Cobrar(v)</code> llama al método fábrica protegido <code>Crear()</code>.</li>
+                        <li>La subclase devuelve el <code>IComprobante</code> adecuado: <code>Factura</code>, <code>Recibo</code> o <code>NotaCredito</code>.</li>
+                        <li><code>Cobrar</code> solo invoca <code>Emitir(v)</code>; nunca aparece un <code>new Factura()</code> en el creador.</li>
+                    </ol>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<h2 class="h4 mt-5 mb-1">La misma venta, tres fábricas concretas</h2>
+<p class="text-muted">
+    Se ejecutó <code>Cobrar</code> con las tres subclases. El código de <code>Caja</code> no cambió:
+    el comprobante nuevo (<code>NotaCredito</code>) se agregó con una subclase adicional.
+</p>
+
+<div class="row g-3">
+    @foreach (var demo in Model.Demostraciones)
+    {
+        <div class="col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">@demo.Caja</span>
+                    <span class="badge text-bg-secondary">@demo.Comprobante</span>
+                </div>
+                <div class="card-body p-2">
+                    <pre class="documento documento-sm mb-0">@demo.Texto</pre>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mt-3">
+    <a class="btn btn-outline-secondary btn-sm" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

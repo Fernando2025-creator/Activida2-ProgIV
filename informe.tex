@@ -1,0 +1,851 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.multipart}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    urlcolor=blue!50!black,
+    citecolor=blue!50!black
+}
+
+% Evita cajas desbordadas cuando hay nombres largos de clases o paquetes.
+\setlength{\emergencystretch}{3em}
+\tolerance=1000
+
+\graphicspath{{./}}
+
+% ---------------------------------------------------------------------------
+% Estilo para los fragmentos de C#
+% ---------------------------------------------------------------------------
+\lstdefinelanguage{CSharp}{
+    morekeywords={public,private,protected,abstract,class,interface,override,return,new,readonly,string,decimal,bool,long,int,double,void,var,using,namespace,get,set,init,switch,case,default,true,false,this,base},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]",
+}
+\lstset{
+    language=CSharp,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue!60!black}\bfseries,
+    commentstyle=\color{green!40!black}\itshape,
+    stringstyle=\color{red!50!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    frame=single,
+    rulecolor=\color{gray!40},
+    backgroundcolor=\color{gray!5},
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b
+}
+
+% ---------------------------------------------------------------------------
+% Estilos para los diagramas de clases UML
+% ---------------------------------------------------------------------------
+\tikzset{
+    clase/.style={
+        draw=black!75,
+        rounded corners=2pt,
+        fill=blue!4,
+        inner sep=5pt,
+        align=left,
+        font=\ttfamily\scriptsize
+    },
+    interfaz/.style={
+        clase,
+        fill=orange!10
+    },
+    abstracta/.style={
+        clase,
+        fill=green!6
+    },
+    generalizacion/.style={-{Triangle[open,length=7pt,width=6pt]}, semithick},
+    realizacion/.style={-{Triangle[open,length=7pt,width=6pt]}, semithick, dashed},
+    dependencia/.style={-{Latex[length=5pt]}, semithick, dashed},
+    asociacion/.style={-{Latex[length=5pt]}, semithick},
+    etiqueta/.style={font=\scriptsize\itshape, inner sep=1pt}
+}
+
+\newcommand{\clase}[1]{\begin{tabular}{@{}l@{}}#1\end{tabular}}
+
+\title{\textbf{Tres problemas de diseño resueltos con patrones\\Factory Method, Adapter y Strategy}}
+\author{Programación IV --- Trabajo individual}
+\date{Diciembre de 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+El presente informe resuelve tres casos de implementación aplicando un patrón de diseño
+distinto en cada uno. Para cada caso se identifica el problema de diseño, se justifica el
+patrón elegido, se muestra la implementación en C\# dentro de una aplicación ASP.NET Core MVC
+y se presenta el diagrama de clases UML. Los patrones utilizados son \textbf{Factory Method}
+(creación polimórfica de comprobantes), \textbf{Adapter} (traducción entre la interfaz del
+sistema y la biblioteca del banco) y \textbf{Strategy} (reglas de descuento intercambiables).
+La solución completa compila sin errores ni advertencias y se ejecuta contra una base de datos
+SQL Server restaurada con Entity Framework Core.
+\end{abstract}
+
+\tableofcontents
+
+\newpage
+
+% ===========================================================================
+\section{Introducción y objetivos}
+% ===========================================================================
+
+El objetivo del trabajo es demostrar que un patrón de diseño no es código decorativo:
+es una respuesta concreta a un punto de variación del sistema. En los tres casos el síntoma
+inicial es el mismo, aunque se manifiesta de forma distinta: una clase central que termina
+conociendo detalles que no le corresponden (qué comprobante crear, qué biblioteca de banco
+usar o qué fórmula de descuento aplicar). Si esos detalles cambian, la clase central se
+modifica una y otra vez.
+
+Los objetivos específicos son:
+
+\begin{enumerate}[leftmargin=*]
+    \item Identificar el problema de diseño de cada caso y el punto exacto donde se concentra
+          la variabilidad.
+    \item Elegir un patrón distinto para cada problema y justificar la elección frente a
+          alternativas razonables.
+    \item Implementar la solución en C\# y demostrar su funcionamiento mediante una pantalla
+          ejecutable de la aplicación MVC.
+    \item Documentar la solución con el diagrama de clases UML de cada patrón.
+\end{enumerate}
+
+\subsection{Entorno de ejecución y restauración de la base de datos}
+
+El proyecto original apuntaba a \texttt{net11.0} y referenciaba paquetes de Entity Framework
+Core 11, pero el equipo solamente tenía instalado el SDK de .NET 10. Por ese motivo fue
+necesario actualizar la solución para que compilara y ejecutara:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{SDK instalado:} .NET 10.0.401.
+    \item \textbf{Framework del proyecto:} se cambió \texttt{net11.0} por \texttt{net10.0}.
+    \item \textbf{Paquetes actualizados a la versión 10.0.15:}
+          \begin{itemize}
+              \item \texttt{Microsoft.EntityFrameworkCore.SqlServer}
+              \item \texttt{Microsoft.EntityFrameworkCore.Tools}
+              \item \texttt{Microsoft.EntityFrameworkCore.Design}
+          \end{itemize}
+    \item \textbf{Herramienta de migraciones:} se instaló \texttt{dotnet-ef} 10.0.15.
+\end{itemize}
+
+La migración original había sido generada con EF Core 11 y utilizaba un miembro
+(\texttt{LastMigrationId}) que no existe en EF Core 10, por lo que el proyecto no compilaba.
+Se regeneró la migración \texttt{Inicial} con la versión 10.0.15 y se aplicó sobre SQL Server
+LocalDB, instancia \texttt{(localdb)\textbackslash MSSQLLocalDB}, creando la base de datos
+\texttt{PersonasDb}:
+
+\begin{lstlisting}[language={},caption={Comandos utilizados para restaurar la base de datos.},numbers=none]
+dotnet tool install --global dotnet-ef --version 10.0.15
+dotnet ef migrations add Inicial --project progrClase4 --startup-project progrClase4
+dotnet ef database update --project progrClase4 --startup-project progrClase4
+\end{lstlisting}
+
+También se corrigieron dos detalles que impedían el funcionamiento del CRUD: un punto y coma
+sobrante en la propiedad \texttt{FechaNacimiento} de \texttt{Persona} y la lista de campos
+permitidos (\texttt{[Bind]}) del controlador \texttt{PersonasController}, que no incluía la
+fecha de nacimiento. Finalmente se verificó la creación, edición y listado de personas contra
+la base restaurada.
+
+\subsection{Organización de la solución}
+
+El código de los patrones se separó por caso y por patrón:
+
+\begin{lstlisting}[language={},numbers=none,caption={Estructura de carpetas de la implementación.}]
+progrClase4/
+  Patrones/
+    FactoryMethod/   (Problema 1)
+    Adapter/         (Problema 2)
+    Strategy/        (Problema 3)
+  Controllers/       (Comprobantes, Pagos, Descuentos)
+  ViewModels/
+  Views/
+    Comprobantes/    (pantalla de demostracion del problema 1)
+    Pagos/           (pantalla de demostracion del problema 2)
+    Descuentos/      (pantalla de demostracion del problema 3)
+  Infrastructure/    (binder decimal que acepta coma o punto)
+\end{lstlisting}
+
+Cada pantalla permite ejecutar el patrón en vivo y, además, muestra una tabla comparativa con
+todas las variantes, de modo que la demostración no dependa de una sola entrada.
+
+% ===========================================================================
+\section{Problema 1: emisión de factura o recibo}
+% ===========================================================================
+
+\subsection{Problema de diseño}
+
+La caja debe emitir una factura cuando el cliente presenta NIT y un recibo cuando no lo
+presenta. Pronto aparecerán otros comprobantes, como una nota de crédito. Si la lógica se
+escribe de forma directa, el método de cobro termina así:
+
+\begin{lstlisting}[numbers=none,caption={Síntoma: el creador conoce todos los productos concretos.}]
+public string Cobrar(Venta v)
+{
+    IComprobante c = v.Cliente.TieneNit
+        ? new Factura()
+        : new Recibo();
+
+    return c.Emitir(v);
+}
+\end{lstlisting}
+
+El problema no es el \texttt{if} en sí, sino que \texttt{Caja} queda acoplada a las clases
+concretas \texttt{Factura} y \texttt{Recibo}. Cada comprobante nuevo obliga a modificar
+\texttt{Cobrar}, se viola el principio abierto/cerrado y la decisión de creación se mezcla con
+el algoritmo de cobro. Además, no existe un lugar único y polimórfico que encapsule ``qué
+comprobante corresponde''.
+
+\subsection{Patrón elegido: Factory Method}
+
+Se aplicó el patrón \textbf{Factory Method} (método fábrica). Sus roles en la solución son:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Product} (\texttt{IComprobante}): interfaz común de todos los comprobantes.
+    \item \textbf{ConcreteProduct} (\texttt{Factura}, \texttt{Recibo}, \texttt{NotaCredito}):
+          implementan \texttt{Emitir(Venta)}.
+    \item \textbf{Creator} (\texttt{Caja}): declara el método fábrica protegido
+          \texttt{Crear()} y define \texttt{Cobrar(Venta)} en términos de \texttt{IComprobante}.
+    \item \textbf{ConcreteCreator} (\texttt{CajaConNit}, \texttt{CajaSinNit},
+          \texttt{CajaNotaCredito}): implementan \texttt{Crear()} y deciden qué producto
+          concreto instanciar.
+\end{itemize}
+
+\begin{lstlisting}[caption={Núcleo del Factory Method implementado.}]
+public interface IComprobante
+{
+    string Emitir(Venta v);
+}
+
+public abstract class Caja
+{
+    protected abstract IComprobante Crear();
+
+    public string Cobrar(Venta v)
+    {
+        var comprobante = Crear();
+        ComprobanteGenerado = comprobante.GetType().Name;
+        return comprobante.Emitir(v);
+    }
+
+    public string ComprobanteGenerado { get; private set; } = string.Empty;
+}
+
+public class CajaConNit : Caja
+{
+    protected override IComprobante Crear() => new Factura();
+}
+
+public class CajaSinNit : Caja
+{
+    protected override IComprobante Crear() => new Recibo();
+}
+\end{lstlisting}
+
+La nota de crédito se agregó después con una clase de producto y una subclase de caja, sin
+tocar \texttt{Caja.Cobrar} ni las clases existentes:
+
+\begin{lstlisting}[numbers=none,caption={Extensión sin modificar el creador.}]
+public class NotaCredito : IComprobante { /* ... */ }
+
+public class CajaNotaCredito : Caja
+{
+    protected override IComprobante Crear() => new NotaCredito();
+}
+\end{lstlisting}
+
+\subsection{Justificación de la elección}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{El punto variable es la creación.} El algoritmo de cobro es siempre el
+          mismo: crear un comprobante y emitirlo. Lo que cambia es \emph{qué} comprobante se
+          crea. Factory Method encapsula exactamente esa variación.
+    \item \textbf{Principio abierto/cerrado.} Un comprobante nuevo se agrega con una clase
+          nueva y una subclase de \texttt{Caja}; \texttt{Cobrar} no se modifica.
+    \item \textbf{Elimina el acoplamiento a concretos.} \texttt{Caja} solo depende de
+          \texttt{IComprobante}; las referencias a \texttt{new Factura()} quedan confinadas a
+          \texttt{CajaConNit}.
+    \item \textbf{Es más adecuado que una fábrica simple.} Una clase \texttt{ComprobanteFactory}
+          con un \texttt{switch} centralizaría la creación, pero seguiría obligando a modificar
+          esa clase por cada comprobante nuevo. Factory Method distribuye la decisión en
+          subclases y permite extender el sistema sin recompilar la clase base.
+    \item \textbf{Es más simple que Abstract Factory.} Abstract Factory se justifica cuando
+          hay varias familias de productos relacionadas (por ejemplo, factura + nota + guía).
+          Aquí hay una sola familia, por lo que Factory Method ofrece la misma extensibilidad
+          con menos estructura.
+    \item \textbf{No corresponde Strategy.} Strategy sirve para intercambiar un algoritmo;
+          aquí lo que varía no es cómo se cobra, sino qué objeto se construye. Aplicar Strategy
+          obligaría a inyectar también una fábrica o a crear los comprobantes fuera del
+          creador, perdiendo la cohesión del caso.
+\end{enumerate}
+
+\subsection{Demostración}
+
+La figura~\ref{fig:problema1} muestra la pantalla del problema 1. Se cobró una venta de
+Bs~250,00 con \texttt{CajaConNit}: la fábrica creó una \texttt{Factura} y \texttt{Cobrar}
+devolvió el documento con subtotal, IVA y total. Debajo se ejecutó la misma venta con las tres
+fábricas concretas; el comprobante cambia según la subclase, pero el código de \texttt{Caja}
+es idéntico.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{problema1.png}
+    \caption{Problema 1 en ejecución: \texttt{CajaConNit} crea una factura y las tres fábricas
+    producen comprobantes distintos con el mismo método \texttt{Cobrar}.}
+    \label{fig:problema1}
+\end{figure}
+
+\subsection{Diagrama de clases}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[node distance=1.1cm and 1.2cm]
+
+        \node[clase] (venta) at (0,0) {\clase{
+            \textbf{Venta}\\
+            \hline
+            + Cliente: string\\
+            + Nit: string\\
+            + Subtotal: decimal\\
+            + Iva: decimal\\
+            + Total: decimal
+        }};
+
+        \node[interfaz] (icom) at (8.2,0.4) {\clase{
+            \textbf{\textless\textless interface\textgreater\textgreater}\\
+            \textbf{IComprobante}\\
+            \hline
+            + Emitir(v: Venta): string
+        }};
+
+        \node[abstracta] (caja) at (0,-3.7) {\clase{
+            \textbf{\textless\textless abstract\textgreater\textgreater}\\
+            \textbf{Caja}\\
+            \hline
+            \# Crear(): IComprobante\\
+            + Cobrar(v: Venta): string\\
+            + ComprobanteGenerado: string
+        }};
+
+        \node[clase] (factura) at (5.7,-3.8) {\clase{
+            \textbf{Factura}\\
+            \hline
+            + Emitir(v: Venta): string
+        }};
+
+        \node[clase] (recibo) at (8.6,-3.8) {\clase{
+            \textbf{Recibo}\\
+            \hline
+            + Emitir(v: Venta): string
+        }};
+
+        \node[clase] (nota) at (11.4,-3.8) {\clase{
+            \textbf{NotaCredito}\\
+            \hline
+            + Emitir(v: Venta): string
+        }};
+
+        \node[clase] (cnit) at (-3.4,-7.4) {\clase{
+            \textbf{CajaConNit}\\
+            \hline
+            \# Crear(): IComprobante
+        }};
+
+        \node[clase] (snit) at (-0.5,-7.4) {\clase{
+            \textbf{CajaSinNit}\\
+            \hline
+            \# Crear(): IComprobante
+        }};
+
+        \node[clase] (ncred) at (2.7,-7.4) {\clase{
+            \textbf{CajaNotaCredito}\\
+            \hline
+            \# Crear(): IComprobante
+        }};
+
+        \draw[asociacion] (caja) -- node[etiqueta,right]{usa} (venta);
+        \draw[dependencia] (caja) -- node[etiqueta,above]{«crea»} (icom);
+
+        \draw[generalizacion] (cnit.north) -- (caja.south west);
+        \draw[generalizacion] (snit.north) -- (caja.south);
+        \draw[generalizacion] (ncred.north) -- (caja.south east);
+
+        \draw[realizacion] (factura.north) -- (icom.south west);
+        \draw[realizacion] (recibo.north) -- (icom.south);
+        \draw[realizacion] (nota.north) -- (icom.south east);
+
+    \end{tikzpicture}}
+    \caption{Diagrama de clases del problema 1: Factory Method. Las subclases de \texttt{Caja}
+    implementan \texttt{Crear()} y devuelven el producto concreto; \texttt{Cobrar} solo conoce
+    \texttt{IComprobante}.}
+    \label{fig:diagrama1}
+\end{figure}
+
+% ===========================================================================
+\section{Problema 2: cobro con la pasarela del banco}
+% ===========================================================================
+
+\subsection{Problema de diseño}
+
+El sistema trabaja con montos en bolivianos y espera una respuesta booleana
+(\texttt{true} = cobro aprobado). La biblioteca del banco, en cambio, recibe centavos como
+\texttt{long} y devuelve un código entero, donde \texttt{0} significa éxito. Las interfaces son
+incompatibles:
+
+\begin{lstlisting}[numbers=none,caption={Interfaces incompatibles antes del adaptador.}]
+// Lo que espera nuestro sistema
+public interface IPasarelaPago
+{
+    bool Cobrar(decimal montoBs, string referencia);
+}
+
+// Biblioteca externa, con otra interfaz
+public class BancoQrSdk
+{
+    public int GenerarCobro(long centavos, string glosa) { /* ... */ }
+}
+\end{lstlisting}
+
+Si el controlador llamara directamente a \texttt{BancoQrSdk}, tendría que multiplicar por 100,
+convertir a \texttt{long}, interpretar el código y conocer el nombre y la versión del SDK. Ese
+conocimiento se repetiría en cada punto de cobro y cambiar de banco obligaría a modificar todo
+el sistema. El problema de diseño es, por tanto, un \textbf{acoplamiento a una interfaz
+incompatible de un componente externo}.
+
+\subsection{Patrón elegido: Adapter}
+
+Se aplicó el patrón \textbf{Adapter} (adaptador de objetos). Sus roles son:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Target} (\texttt{IPasarelaPago}): interfaz que consume el sistema.
+    \item \textbf{Adaptee} (\texttt{BancoQrSdk} y \texttt{BancoTransferenciaSdk}): componentes
+          externos con interfaces incompatibles.
+    \item \textbf{Adapter} (\texttt{BancoQrAdapter} y \texttt{BancoTransferenciaAdapter}):
+          implementan el Target y traducen cada llamada al Adaptee.
+    \item \textbf{Client} (controlador \texttt{PagosController}): usa únicamente
+          \texttt{IPasarelaPago}, sin conocer los SDK.
+\end{itemize}
+
+\begin{lstlisting}[caption={Adaptador que traduce bolivianos a centavos y código a \texttt{bool}.}]
+public class BancoQrAdapter : IPasarelaPago
+{
+    private readonly BancoQrSdk _sdk = new();
+
+    public bool Cobrar(decimal montoBs, string referencia)
+    {
+        var centavos = (long)Math.Round(montoBs * 100m,
+                                        MidpointRounding.AwayFromZero);
+        var codigo = _sdk.GenerarCobro(centavos, referencia);
+        return codigo == 0;
+    }
+}
+\end{lstlisting}
+
+El controlador solo declara la interfaz del sistema:
+
+\begin{lstlisting}[numbers=none,caption={El cliente del patrón no conoce el SDK.}]
+IPasarelaPago pasarela = banco switch
+{
+    "transferencia" => new BancoTransferenciaAdapter(),
+    _               => new BancoQrAdapter()
+};
+
+bool aprobado = pasarela.Cobrar(montoBs, referencia);
+\end{lstlisting}
+
+Para demostrar que cambiar de banco no afecta al sistema se implementó un segundo adaptador.
+Su SDK recibe un \texttt{double} y devuelve una cadena (\texttt{"APROBADO"} o
+\texttt{"RECHAZADO"}); el adaptador traduce ambos formatos:
+
+\begin{lstlisting}[numbers=none,caption={Segundo adaptador para un banco con otra interfaz.}]
+public class BancoTransferenciaAdapter : IPasarelaPago
+{
+    private readonly BancoTransferenciaSdk _sdk = new();
+
+    public bool Cobrar(decimal montoBs, string referencia)
+    {
+        var respuesta = _sdk.Transferir((double)montoBs, referencia);
+        return respuesta == "APROBADO";
+    }
+}
+\end{lstlisting}
+
+\subsection{Justificación de la elección}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{El problema es de traducción de interfaz.} Adapter existe precisamente para
+          hacer que una clase con una interfaz incompatible pueda usarse donde se espera otra.
+          La conversión de unidades (Bs a centavos) y de resultado (código a \texttt{bool}) es
+          la esencia del patrón.
+    \item \textbf{Protege la dirección de dependencias.} El sistema depende de una abstracción
+          propia (\texttt{IPasarelaPago}) y no de un SDK concreto. El SDK queda en el borde de
+          la arquitectura, aislado en el adaptador.
+    \item \textbf{Cambiar de banco es agregar otro adaptador.} El controlador y el resto del
+          sistema no se modifican. La pantalla permite elegir entre dos bancos con SDK
+          distintos y ambos se usan a través de la misma variable \texttt{IPasarelaPago}.
+    \item \textbf{Es verificable de forma aislada.} El adaptador se puede probar unitariamente
+          con montos conocidos: Bs~350,75 debe convertirse en 35\,075 centavos y el código 0
+          debe convertirse en \texttt{true}.
+    \item \textbf{No es Facade.} Facade simplifica un subsistema completo ofreciendo una
+          interfaz de más alto nivel, pero no necesariamente implementa una interfaz que el
+          sistema ya espera. Aquí el requisito es cumplir \texttt{IPasarelaPago}.
+    \item \textbf{No es Proxy ni Decorator.} Proxy mantiene la misma interfaz para controlar el
+          acceso (por ejemplo, cachear o autorizar) y Decorator agrega responsabilidades. El
+          SDK no comparte nuestra interfaz, por lo que primero hay que \emph{adaptarla}.
+          Tampoco corresponde Strategy: no se elige un algoritmo de cobro, se traduce una
+          llamada a un componente externo.
+\end{enumerate}
+
+\subsection{Demostración}
+
+La figura~\ref{fig:problema2} muestra un cobro de Bs~350,75 con referencia
+\texttt{PED-2026-001}. La traza generada por el adaptador evidencia la traducción completa:
+la entrada en bolivianos se convierte en 35\,075 centavos, el SDK devuelve el código 0 y el
+adaptador lo transforma en \texttt{True}. Abajo se compara el mismo cobro con los dos bancos:
+ambos adaptadores devuelven \texttt{true}, aunque sus SDK hablan lenguajes distintos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{problema2.png}
+    \caption{Problema 2 en ejecución: el adaptador traduce Bs a centavos y el código del banco
+    a \texttt{bool}; el mismo controlador usa dos SDK distintos.}
+    \label{fig:problema2}
+\end{figure}
+
+\subsection{Diagrama de clases}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[node distance=1.2cm and 1.5cm]
+
+        \node[clase] (ctrl) at (0,3.2) {\clase{
+            \textbf{PagosController}\\
+            \hline
+            + Index(modelo: PagoViewModel)
+        }};
+
+        \node[interfaz] (target) at (0,0) {\clase{
+            \textbf{\textless\textless interface\textgreater\textgreater}\\
+            \textbf{IPasarelaPago}\\
+            \hline
+            + Cobrar(montoBs: decimal,\\
+            \hspace{4mm}referencia: string): bool
+        }};
+
+        \node[clase] (qr) at (7.2,1.4) {\clase{
+            \textbf{BancoQrAdapter}\\
+            \hline
+            - sdk: BancoQrSdk\\
+            + Cobrar(montoBs, referencia): bool
+        }};
+
+        \node[clase] (tr) at (7.2,-1.6) {\clase{
+            \textbf{BancoTransferenciaAdapter}\\
+            \hline
+            - sdk: BancoTransferenciaSdk\\
+            + Cobrar(montoBs, referencia): bool
+        }};
+
+        \node[clase] (sdkqr) at (12.0,1.4) {\clase{
+            \textbf{BancoQrSdk}\\
+            \hline
+            + GenerarCobro(centavos: long,\\
+            \hspace{4mm}glosa: string): int
+        }};
+
+        \node[clase] (sdktr) at (12.0,-1.6) {\clase{
+            \textbf{BancoTransferenciaSdk}\\
+            \hline
+            + Transferir(monto: double,\\
+            \hspace{4mm}referencia: string): string
+        }};
+
+        \draw[dependencia] (ctrl) -- node[etiqueta,right]{usa} (target);
+        \draw[realizacion] (qr.west) -- (target.east);
+        \draw[realizacion] (tr.west) -- (target.east);
+
+        \draw[asociacion] (qr) -- node[etiqueta,above]{tiene} (sdkqr);
+        \draw[asociacion] (tr) -- node[etiqueta,above]{tiene} (sdktr);
+
+    \end{tikzpicture}}
+    \caption{Diagrama de clases del problema 2: Adapter. Los adaptadores implementan
+    \texttt{IPasarelaPago} y encapsulan la traducción hacia cada SDK externo.}
+    \label{fig:diagrama2}
+\end{figure}
+
+% ===========================================================================
+\section{Problema 3: descuentos según el tipo de cliente}
+% ===========================================================================
+
+\subsection{Problema de diseño}
+
+El descuento depende del tipo de cliente: sin descuento, cliente frecuente, mayorista,
+promoción o empleado. Si la regla se escribe dentro de \texttt{Venta}, aparece una cadena de
+condicionales que crece con cada promoción:
+
+\begin{lstlisting}[numbers=none,caption={Síntoma: la clase de venta conoce todas las promociones.}]
+public decimal Total(decimal subtotal)
+{
+    if (_tipoCliente == "mayorista")   return subtotal * 0.90m;
+    if (_tipoCliente == "frecuente")   return subtotal * 0.95m;
+    if (_tipoCliente == "promocion")   return subtotal * 0.85m;
+    if (_tipoCliente == "empleado")    return subtotal * 0.80m;
+    return subtotal;
+}
+\end{lstlisting}
+
+Cada promoción nueva obliga a modificar \texttt{Venta}, a recompilarla y a volver a probar
+todos los casos. Además, las reglas quedan mezcladas con el cálculo del total, no se pueden
+reutilizar ni sustituir en tiempo de ejecución, y la clase tiene varias razones para cambiar.
+El punto variable es el \textbf{algoritmo de descuento}.
+
+\subsection{Patrón elegido: Strategy}
+
+Se aplicó el patrón \textbf{Strategy}. Sus roles son:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Strategy} (\texttt{IDescuento}): contrato común con
+          \texttt{Aplicar(total)}.
+    \item \textbf{ConcreteStrategy} (\texttt{SinDescuento},
+          \texttt{DescuentoClienteFrecuente}, \texttt{DescuentoMayorista},
+          \texttt{DescuentoPromocion}, \texttt{DescuentoEmpleado}): cada una implementa una
+          regla.
+    \item \textbf{Context} (\texttt{Venta}): recibe una estrategia por constructor y delega
+          el cálculo; no conoce las reglas concretas.
+    \item \textbf{Client} (controlador \texttt{DescuentosController}): selecciona la
+          estrategia y la inyecta en el contexto.
+\end{itemize}
+
+\begin{lstlisting}[caption={Strategy implementado: el contexto solo delega.}]
+public interface IDescuento
+{
+    decimal Aplicar(decimal total);
+}
+
+public class DescuentoMayorista : IDescuento
+{
+    public decimal Aplicar(decimal total) => Math.Round(total * 0.90m, 2);
+}
+
+public class Venta
+{
+    private readonly IDescuento _descuento;
+
+    public Venta(IDescuento descuento) => _descuento = descuento;
+
+    public decimal Total(decimal subtotal) => _descuento.Aplicar(subtotal);
+}
+\end{lstlisting}
+
+El controlador elige la estrategia y la pasa al contexto:
+
+\begin{lstlisting}[numbers=none,caption={Selección de la estrategia en el cliente del patrón.}]
+IDescuento estrategia = tipoCliente switch
+{
+    "frecuente" => new DescuentoClienteFrecuente(),
+    "mayorista" => new DescuentoMayorista(),
+    "promocion" => new DescuentoPromocion(),
+    "empleado"  => new DescuentoEmpleado(),
+    _           => new SinDescuento()
+};
+
+var venta = new Venta(estrategia);
+var total = venta.Total(subtotal);
+\end{lstlisting}
+
+\subsection{Justificación de la elección}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{El punto variable es un algoritmo.} Las cinco reglas responden a la misma
+          pregunta ---cuánto pagar--- con fórmulas distintas. Strategy encapsula algoritmos
+          intercambiables detrás de una interfaz común.
+    \item \textbf{Composición en lugar de condicionales.} \texttt{Venta} recibe la estrategia
+          desde fuera; ya no necesita saber si el cliente es mayorista o empleado. La
+          responsabilidad de elegir queda en el cliente del patrón.
+    \item \textbf{Extensible sin modificar el contexto.} Una promoción nueva es una clase nueva
+          que implementa \texttt{IDescuento}; \texttt{Venta} no cambia. Se cumple el principio
+          abierto/cerrado.
+    \item \textbf{Permite cambio en tiempo de ejecución.} La misma venta puede calcularse con
+          distintas estrategias sin reinstanciar la clase de contexto; la pantalla lo demuestra
+          ejecutando las cinco reglas sobre el mismo subtotal.
+    \item \textbf{Es más adecuado que State.} State también encapsula comportamiento variable,
+          pero la transición entre estados ocurre dentro del contexto y depende de eventos
+          internos. Aquí no hay estados que cambien solos: el cliente decide qué regla aplicar.
+    \item \textbf{Es más flexible que Template Method.} Template Method fija el esqueleto del
+          algoritmo en una clase base y deja ganchos a las subclases. En este caso no hay un
+          esqueleto complejo que compartir; solo una fórmula que varía. Strategy evita una
+          jerarquía de herencia y permite componer la regla desde fuera.
+    \item \textbf{No corresponde Factory Method.} La variación no está en crear un objeto, sino
+          en el cálculo aplicado al total. La creación de la estrategia es una consecuencia,
+          no el problema central.
+\end{enumerate}
+
+\subsection{Demostración}
+
+La figura~\ref{fig:problema3} muestra una venta con subtotal Bs~1.000,00 y cliente mayorista.
+La pantalla informa que la estrategia aplicada fue \texttt{DescuentoMayorista} (10\,\%),
+con un descuento de Bs~100,00 y un total final de Bs~900,00. La tabla inferior ejecuta las
+cinco estrategias sobre el mismo subtotal y evidencia que \texttt{Venta} siempre es la misma
+clase.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{problema3.png}
+    \caption{Problema 3 en ejecución: la estrategia mayorista se aplica sobre Bs~1.000,00 y
+    las cinco reglas se comparan usando el mismo contexto \texttt{Venta}.}
+    \label{fig:problema3}
+\end{figure}
+
+\subsection{Diagrama de clases}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[node distance=1.2cm and 1.3cm]
+
+        \node[clase] (venta) at (-4.6,0) {\clase{
+            \textbf{Venta}\\
+            \hline
+            - descuento: IDescuento\\
+            + Venta(d: IDescuento)\\
+            + Total(subtotal: decimal): decimal
+        }};
+
+        \node[interfaz] (idesc) at (7.4,0) {\clase{
+            \textbf{\textless\textless interface\textgreater\textgreater}\\
+            \textbf{IDescuento}\\
+            \hline
+            + Aplicar(total: decimal): decimal
+        }};
+
+        \node[clase] (sin) at (-3.8,-4.6) {\clase{
+            \textbf{SinDescuento}\\
+            \hline
+            + Aplicar(total): decimal
+        }};
+
+        \node[clase] (frec) at (0,-4.6) {\clase{
+            \textbf{DescuentoClienteFrecuente}\\
+            \hline
+            + Aplicar(total): decimal
+        }};
+
+        \node[clase] (may) at (4.4,-4.6) {\clase{
+            \textbf{DescuentoMayorista}\\
+            \hline
+            + Aplicar(total): decimal
+        }};
+
+        \node[clase] (promo) at (8.8,-4.6) {\clase{
+            \textbf{DescuentoPromocion}\\
+            \hline
+            + Aplicar(total): decimal
+        }};
+
+        \node[clase] (emp) at (12.6,-4.6) {\clase{
+            \textbf{DescuentoEmpleado}\\
+            \hline
+            + Aplicar(total): decimal
+        }};
+
+        \draw[asociacion] (venta) -- node[etiqueta,above]{tiene una} (idesc);
+        \draw[realizacion] (sin.north) -- (idesc.south west);
+        \draw[realizacion] (frec.north) -- (idesc.south west);
+        \draw[realizacion] (may.north) -- (idesc.south);
+        \draw[realizacion] (promo.north) -- (idesc.south east);
+        \draw[realizacion] (emp.north) -- (idesc.south east);
+
+    \end{tikzpicture}}
+    \caption{Diagrama de clases del problema 3: Strategy. \texttt{Venta} compone una
+    \texttt{IDescuento} y las cinco reglas concretas implementan el mismo contrato.}
+    \label{fig:diagrama3}
+\end{figure}
+
+% ===========================================================================
+\section{Conclusiones}
+% ===========================================================================
+
+Los tres casos comparten un síntoma ---una clase central que conoce demasiados detalles--- pero
+requieren respuestas distintas porque el punto variable es distinto. La tabla~\ref{tab:resumen}
+resume la decisión.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{@{}p{2.6cm}p{4.6cm}p{3.1cm}p{2.3cm}@{}}
+        \toprule
+        \textbf{Caso} & \textbf{Problema de diseño} & \textbf{Patrón} & \textbf{Categoría} \\
+        \midrule
+        1 & La caja conoce los comprobantes concretos; cada comprobante nuevo obliga a modificar
+            el cobro. & Factory Method & Creacional \\
+        2 & El sistema y el SDK del banco tienen interfaces incompatibles (Bs/bool frente a
+            centavos/código). & Adapter & Estructural \\
+        3 & La venta acumula condicionales por tipo de cliente; cada promoción modifica la
+            clase. & Strategy & De comportamiento \\
+        \bottomrule
+    \end{tabular}
+    \caption{Resumen de los problemas y patrones aplicados.}
+    \label{tab:resumen}
+\end{table}
+
+La implementación demuestra que:
+
+\begin{itemize}[leftmargin=*]
+    \item Factory Method elimina el acoplamiento del creador a los productos concretos y
+          permite agregar \texttt{NotaCredito} sin modificar \texttt{Cobrar}.
+    \item Adapter permite que un controlador que solo conoce \texttt{IPasarelaPago} use dos
+          SDK con interfaces completamente distintas; cambiar de banco es agregar otro
+          adaptador.
+    \item Strategy elimina la cadena de condicionales de \texttt{Venta} y permite comparar
+          cinco reglas de descuento sobre el mismo subtotal.
+    \item La solución completa compila con 0 errores y 0 advertencias, la base
+          \texttt{PersonasDb} fue restaurada en SQL Server con EF Core 10 y el CRUD de
+          personas funciona.
+\end{itemize}
+
+Como criterio general, la elección del patrón se hizo por el \emph{tipo de variación}:
+creación de objetos (Factory Method), conversión de interfaces (Adapter) y selección de
+algoritmos (Strategy). Aplicar el patrón equivocado habría agregado estructura sin resolver el
+problema central.
+
+% ===========================================================================
+\section*{Referencias}
+% ===========================================================================
+\addcontentsline{toc}{section}{Referencias}
+
+\begin{enumerate}[leftmargin=*]
+    \item Gamma, E., Helm, R., Johnson, R. y Vlissides, J. (1994).
+          \emph{Design Patterns: Elements of Reusable Object-Oriented Software}.
+          Addison-Wesley.
+    \item Freeman, E. y Robson, E. (2020). \emph{Head First Design Patterns} (2.\textsuperscript{a} ed.).
+          O'Reilly Media.
+    \item Microsoft (2026). \emph{Entity Framework Core: Migrations}. Documentación oficial.
+    \item Microsoft (2026). \emph{ASP.NET Core MVC}. Documentación oficial.
+\end{enumerate}
+
+\end{document}

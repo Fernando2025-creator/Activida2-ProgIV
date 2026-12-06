@@ -1,0 +1,11 @@
+.vs/
+
+# Salidas de compilación de .NET
+[Bb]in/
+[Oo]bj/
+
+# Artefactos de Playwright usados para las capturas
+.playwright-mcp/
+
+# Archivos locales del usuario
+*.user
